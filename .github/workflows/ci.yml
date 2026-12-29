@@ -209,7 +209,7 @@ jobs:
   static:
     name: Static checks
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.tier != 'reused' }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && needs.changes.outputs.tier != 'reused' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -660,7 +660,7 @@ jobs:
   test:
     name: Portable tests
     needs: [changes, test-source, test-shard, test-shard-broad]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.code == 'true' && needs.changes.outputs.tier != 'warm')) }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' && (needs.changes.result != 'success' || (needs.changes.outputs.code == 'true' && needs.changes.outputs.tier != 'warm')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -1438,7 +1438,7 @@ jobs:
   required:
     name: CI required
     # Report failed dependencies, but release superseded PR concurrency slots.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.changes.result != 'skipped' }}
     needs:
       [
         changes,
